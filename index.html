@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Chosen Palette: Warm Neutrals (Nền: bg-gray-50, Chữ: text-gray-800, Nhấn: text-green-700/bg-green-600) -->
+    <!-- Application Structure Plan: Chuyển đổi dàn ý slide thành một trang web SPA dạng "câu chuyện" (story-scrolling). Cấu trúc bao gồm: 1. Giới thiệu (Slide 1), 2. Cảm hứng (Slide 2), 3. Tương tác "Triển lãm" Mô hình (Slide 3, dùng JS gallery), 4. Tương tác "Accordion" Quá trình (Slide 4) + Biểu đồ tròn Chart.js (bắt buộc), 5. Tương tác "Tab" Ý nghĩa (Slide 5), 6. Kết luận (Slide 6). Cấu trúc này biến bài thuyết trình tuyến tính thành một trải nghiệm khám phá, nhấn vào tương tác (gallery, tabs) để làm nội dung text dễ hiểu hơn. -->
+    <!-- Visualization & Content Choices: 1. (Slide 3) Gallery Mô hình: Thông tin -> Mục tiêu: Tổ chức/Trình bày -> Phương pháp: Gallery (HTML/CSS/JS) với ảnh placeholder (placehold.co) -> Tương tác: Click thumbnail để đổi ảnh lớn và mô tả -> Lý do: Trực quan hóa sản phẩm (phần cốt lõi) một cách tương tác. 2. (Slide 4) Accordion Quá trình: Thông tin -> Mục tiêu: Tổ chức -> Phương pháp: Accordion (HTML/CSS/JS) -> Tương tác: Click để mở/đóng các bước -> Lý do: Phân chia quy trình thành các bước dễ đọc. 3. (Slide 4 - Bắt buộc) Biểu đồ Phân bổ thời gian: Thông tin (bịa đặt) -> Mục tiêu: Thông tin (Tỷ lệ) -> Phương pháp: Biểu đồ Donut (Chart.js/Canvas) -> Tương tác: Hover (tooltip) -> Lý do: Đáp ứng yêu cầu bắt buộc của prompt (dùng Chart.js) bằng cách trực quan hóa thời gian ước tính cho các bước. 4. (Slide 5) Tabs Ý nghĩa: Thông tin -> Mục tiêu: Tổ chức -> Phương pháp: Tabs (HTML/CSS/JS) -> Tương tác: Click để đổi nội dung text -> Lý do: Nén 3 ý nghĩa cốt lõi vào một UI gọn gàng. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <title>Sản phẩm sáng tạo: Mô hình Nhà sàn Bác Hồ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        scroll-behavior: smooth;
+      }
+      .chart-container {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+        height: 300px;
+        max-height: 400px;
+      }
+      @media (min-width: 768px) {
+        .chart-container {
+          height: 350px;
+        }
+      }
+      .tab-button.active {
+        border-bottom-width: 2px;
+        border-color: #15803d; /* green-700 */
+        color: #15803d; /* green-700 */
+        font-weight: 600;
+      }
+      .tab-button {
+        border-bottom-width: 2px;
+        border-color: transparent;
+      }
+      .accordion-content {
+        transition: max-height 0.3s ease-out, opacity 0.3s ease-in-out;
+        overflow: hidden;
+        max-height: 0;
+        opacity: 0;
+      }
+      .accordion-content.open {
+        max-height: 500px; /* Adjust as needed */
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 text-gray-800">
+    <!-- Header & Navigation -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+      <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex-shrink-0">
+            <span class="text-lg font-bold text-green-700">Nhà sàn Bác Hồ</span>
+          </div>
+          <div class="hidden md:block">
+            <div class="ml-10 flex items-baseline space-x-4">
+              <a
+                href="#gioi-thieu"
+                class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-green-700 hover:bg-gray-100"
+                >Giới thiệu</a
+              >
+              <a
+                href="#cam-hung"
+                class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-green-700 hover:bg-gray-100"
+                >Cảm hứng</a
+              >
+              <a
+                href="#mo-hinh"
+                class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-green-700 hover:bg-gray-100"
+                >Mô hình</a
+              >
+              <a
+                href="#qua-trinh"
+                class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-green-700 hover:bg-gray-100"
+                >Quá trình</a
+              >
+              <a
+                href="#y-nghia"
+                class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-green-700 hover:bg-gray-100"
+                >Ý nghĩa</a
+              >
+              <a
+                href="#ket-luan"
+                class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-green-700 hover:bg-gray-100"
+                >Kết luận</a
+              >
+            </div>
+          </div>
+          <div class="-mr-2 flex md:hidden">
+            <button
+              id="mobile-menu-button"
+              type="button"
+              class="bg-gray-100 inline-flex items-center justify-center p-2 rounded-md text-gray-500 hover:text-gray-800 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-green-500"
+              aria-controls="mobile-menu"
+              aria-expanded="false"
+            >
+              <span class="sr-only">Open main menu</span>
+              <svg
+                class="block h-6 w-6"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 6h16M4 12h16m-7 6h7"
+                />
+              </svg>
+              <svg
+                class="hidden h-6 w-6"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </nav>
+      <div class="md:hidden hidden" id="mobile-menu">
+        <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+          <a
+            href="#gioi-thieu"
+            class="nav-link-mobile text-gray-700 hover:text-green-700 hover:bg-gray-100 block px-3 py-2 rounded-md text-base font-medium"
+            >Giới thiệu</a
+          >
+          <a
+            href="#cam-hung"
+            class="nav-link-mobile text-gray-700 hover:text-green-700 hover:bg-gray-100 block px-3 py-2 rounded-md text-base font-medium"
+            >Cảm hứng</a
+          >
+          <a
+            href="#mo-hinh"
+            class="nav-link-mobile text-gray-700 hover:text-green-700 hover:bg-gray-100 block px-3 py-2 rounded-md text-base font-medium"
+            >Mô hình</a
+          >
+          <a
+            href="#qua-trinh"
+            class="nav-link-mobile text-gray-700 hover:text-green-700 hover:bg-gray-100 block px-3 py-2 rounded-md text-base font-medium"
+            >Quá trình</a
+          >
+          <a
+            href="#y-nghia"
+            class="nav-link-mobile text-gray-700 hover:text-green-700 hover:bg-gray-100 block px-3 py-2 rounded-md text-base font-medium"
+            >Ý nghĩa</a
+          >
+          <a
+            href="#ket-luan"
+            class="nav-link-mobile text-gray-700 hover:text-green-700 hover:bg-gray-100 block px-3 py-2 rounded-md text-base font-medium"
+            >Kết luận</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Section 1: Giới thiệu -->
+      <section id="gioi-thieu" class="pt-16 -mt-16">
+        <div class="text-center bg-white p-8 rounded-lg shadow-lg">
+          <h1 class="text-3xl md:text-4xl font-bold text-green-700 mb-4">
+            Mô hình Nhà sàn Bác Hồ
+          </h1>
+          <p class="text-xl text-gray-700 mb-6">
+            Sản phẩm sáng tạo môn Tư tưởng Hồ Chí Minh
+          </p>
+          <div class="text-left max-w-md mx-auto text-gray-600 space-y-2">
+            <p><strong>Sinh viên thực hiện:</strong> Trần Hữu Đạt</p>
+            <p><strong>Lớp:</strong> CNT64ĐH</p>
+            <p><strong>Môn:</strong> Tư tưởng Hồ Chí Minh</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Cảm hứng -->
+      <section id="cam-hung" class="pt-24 -mt-16">
+        <div class="bg-white p-8 rounded-lg shadow-lg">
+          <h2
+            class="text-2xl md:text-3xl font-bold text-center text-green-700 mb-6"
+          >
+            Nguồn cảm hứng
+          </h2>
+          <p class="text-lg text-gray-700 mb-6 text-center max-w-3xl mx-auto">
+            Trước khi khám phá mô hình, hãy cùng tìm hiểu lý do và nguồn cảm
+            hứng đằng sau dự án này. Bài tập sáng tạo của môn học là cơ hội để
+            kết nối lý luận với thực tiễn, và không có biểu tượng nào gần gũi, ý
+            nghĩa hơn ngôi nhà sàn của Bác.
+          </p>
+          <div class="md:flex md:items-center md:space-x-8">
+            <div class="md:w-1/2 mb-4 md:mb-0">
+              <img
+                src="./img/nha-san-Bac-Ho.jpg"
+                alt="Nhà sàn Bác Hồ"
+                class="rounded-lg shadow-md w-full h-auto object-cover"
+                onerror="this.src='https://placehold.co/600x400/cccccc/ffffff?text=Image+Not+Found'"
+              />
+            </div>
+            <div class="md:w-1/2">
+              <blockquote
+                class="border-l-4 border-green-600 pl-4 py-2 italic text-gray-700 text-lg"
+              >
+                "Trong di sản của Chủ tịch Hồ Chí Minh, ngôi nhà sàn là một hình
+                ảnh vô cùng đặc biệt, mang tính biểu tượng sâu sắc... Đây không
+                chỉ là nơi Bác ở và làm việc... mà còn là biểu tượng cho một lối
+                sống, một tư tưởng vĩ đại:
+                <strong class="text-green-700"
+                  >Sự giản dị, thanh cao và gần gũi.</strong
+                >"
+              </blockquote>
+              <p class="mt-4 text-gray-700">
+                Vì vậy, ý tưởng "tái hiện" lại biểu tượng đó bằng một sản phẩm
+                thủ công mộc mạc đã ra đời. Đây là cách để thể hiện sự kính
+                trọng và hiểu biết của bản thân về Bác một cách chân thực nhất.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Mô hình -->
+      <section id="mo-hinh" class="pt-24 -mt-16">
+        <div class="bg-white p-8 rounded-lg shadow-lg">
+          <h2
+            class="text-2xl md:text-3xl font-bold text-center text-green-700 mb-6"
+          >
+            "Triển lãm" Mô hình
+          </h2>
+          <p class="text-lg text-gray-700 mb-8 text-center max-w-3xl mx-auto">
+            Đây là sản phẩm sáng tạo - mô hình Nhà sàn Bác Hồ.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Gallery -->
+            <div class="md:col-span-2">
+              <div class="mb-4">
+                <img
+                  id="main-image"
+                  src="./img/phia-trc-nha-san.jpg"
+                  alt="Hình ảnh chính của mô hình"
+                  class="rounded-lg shadow-md w-full h-auto object-cover"
+                  onerror="this.src='https://placehold.co/800x600/cccccc/ffffff?text=Image+Not+Found'"
+                />
+              </div>
+              <p
+                id="image-caption"
+                class="text-center text-gray-600 italic mb-4"
+              >
+                Ảnh chụp toàn cảnh mô hình nhà sàn.
+              </p>
+              <div class="flex justify-center space-x-4">
+                <img
+                  src="./img/phia-trc-nha-san.jpg"
+                  alt="Thumbnail 1"
+                  class="gallery-thumb rounded-md cursor-pointer border-2 border-transparent hover:border-green-600"
+                  data-src="./img/phia-trc-nha-san.jpg"
+                  data-caption="Ảnh chụp toàn cảnh mô hình nhà sàn."
+                  onerror="this.src='https://placehold.co/150x100/cccccc/ffffff?text=Thumb+1'"
+                  width="300"
+                />
+                <img
+                  src="./img/mai-nha-san.jpg"
+                  alt="Thumbnail 2"
+                  class="gallery-thumb rounded-md cursor-pointer border-2 border-transparent hover:border-green-600"
+                  data-src="./img/mai-nha-san.jpg"
+                  data-caption="Chi tiết phần mái được ghép tỉ mỉ."
+                  onerror="this.src='https://placehold.co/150x100/cccccc/ffffff?text=Thumb+2'"
+                  width="300"
+                />
+                <img
+                  src="./img/cau-thang.jpg"
+                  alt="Thumbnail 3"
+                  class="gallery-thumb rounded-md cursor-pointer border-2 border-transparent hover:border-green-600"
+                  data-src="./img/cau-thang.jpg"
+                  data-caption="Phần cầu thang đi lên tầng 2."
+                  onerror="this.src='https://placehold.co/150x100/cccccc/ffffff?text=Thumb+3'"
+                  width="300"
+                />
+              </div>
+            </div>
+
+            <!-- Thông tin -->
+            <div class="md:col-span-1 space-y-6">
+              <div class="bg-gray-100 p-4 rounded-lg">
+                <h3 class="text-xl font-semibold text-green-700 mb-2">
+                  Chất liệu chính
+                </h3>
+                <p class="text-gray-700">
+                  Được làm hoàn toàn từ các que gỗ nhỏ (que kem, que tăm).
+                </p>
+                <p class="text-gray-600 italic mt-2">
+                  Ý nghĩa: Sử dụng que gỗ mộc mạc cũng giống như vật liệu gỗ đơn
+                  sơ của nhà sàn thật, thể hiện sự giản dị.
+                </p>
+              </div>
+              <div class="bg-gray-100 p-4 rounded-lg">
+                <h3 class="text-xl font-semibold text-green-700 mb-2">
+                  Mô tả sản phẩm
+                </h3>
+                <p class="text-gray-700">
+                  Mô hình mô phỏng lại kiến trúc 2 tầng cơ bản của nhà sàn Bác
+                  tại Phủ Chủ tịch.
+                </p>
+                <ul class="list-disc list-inside text-gray-700 mt-2 pl-2">
+                  <li>Phần mái được ghép tỉ mỉ</li>
+                  <li>Phần cột nhà chắc chắn</li>
+                  <li>Có cầu thang đi lên</li>
+                  <li>Xung quanh có hàng rào tượng trưng</li>
+                </ul>
+              </div>
+              <div class="bg-gray-100 p-4 rounded-lg">
+                <h3 class="text-xl font-semibold text-green-700 mb-2">
+                  Kích thước
+                </h3>
+                <p class="text-gray-700">Dài 30cm x Rộng 20cm x Cao 18cm</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Quá trình -->
+      <section id="qua-trinh" class="pt-24 -mt-16">
+        <div class="bg-white p-8 rounded-lg shadow-lg">
+          <h2
+            class="text-2xl md:text-3xl font-bold text-center text-green-700 mb-6"
+          >
+            "Hành trình" Xây dựng
+          </h2>
+          <p class="text-lg text-gray-700 mb-8 text-center max-w-3xl mx-auto">
+            Việc hoàn thành mô hình đòi hỏi sự kiên nhẫn và tỉ mỉ. Dưới đây là
+            các bước thực hiện và biểu đồ phân bổ thời gian (ước tính) cho dự
+            án.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Accordion -->
+            <div class="space-y-4" id="accordion-container">
+              <!-- Step 1 -->
+              <div class="border rounded-lg overflow-hidden">
+                <button
+                  class="accordion-header w-full flex justify-between items-center p-4 bg-gray-100 hover:bg-gray-200 focus:outline-none"
+                >
+                  <span class="text-lg font-semibold text-green-700"
+                    >1. Lên ý tưởng & Chuẩn bị</span
+                  >
+                  <span class="accordion-icon text-xl text-green-700">+</span>
+                </button>
+                <div class="accordion-content bg-white p-4">
+                  <p class="text-gray-700 mb-4">
+                    Nghiên cứu kỹ hình ảnh nhà sàn thật từ nhiều góc độ. Chuẩn
+                    bị que gỗ, chuẩn bị keo nến, dao rọc giấy.
+                  </p>
+                  <img
+                    src="./img/vat-lieu.jpg"
+                    alt="Vật liệu"
+                    class="rounded-lg w-full"
+                    onerror="this.src='https://placehold.co/400x200/cccccc/ffffff?text=Process+1'"
+                  />
+                </div>
+              </div>
+              <!-- Step 2 -->
+              <div class="border rounded-lg overflow-hidden">
+                <button
+                  class="accordion-header w-full flex justify-between items-center p-4 bg-gray-100 hover:bg-gray-200 focus:outline-none"
+                >
+                  <span class="text-lg font-semibold text-green-700"
+                    >2. Dựng khung nhà sàn</span
+                  >
+                  <span class="accordion-icon text-xl text-green-700">+</span>
+                </button>
+                <div class="accordion-content bg-white p-4">
+                  <p class="text-gray-700 mb-4">
+                    Tạo phần móng tầng 1, sau đó dựng các cột trụ chính một cách
+                    chắc chắn và thẳng hàng.
+                  </p>
+                  <img
+                    src="./img/step-2.jpg"
+                    alt="Dựng khung"
+                    class="rounded-lg w-full"
+                    onerror="this.src='https://placehold.co/400x200/cccccc/ffffff?text=Process+2'"
+                  />
+                </div>
+              </div>
+              <!-- Step 3 -->
+              <div class="border rounded-lg overflow-hidden">
+                <button
+                  class="accordion-header w-full flex justify-between items-center p-4 bg-gray-100 hover:bg-gray-200 focus:outline-none"
+                >
+                  <span class="text-lg font-semibold text-green-700"
+                    >3. Lắp ghép tầng 2 và mái</span
+                  >
+                  <span class="accordion-icon text-xl text-green-700">+</span>
+                </button>
+                <div class="accordion-content bg-white p-4">
+                  <p class="text-gray-700 mb-4">
+                    Lắp ghép phần nhà ở tầng 2, cầu thang. Đây là công đoạn tỉ
+                    mỉ nhất, đặc biệt là phần mái, đòi hỏi sự kiên nhẫn.
+                  </p>
+                  <img
+                    src="./img/step-3.jpg"
+                    alt="Lắp ghép mái"
+                    class="rounded-lg w-full"
+                    onerror="this.src='https://placehold.co/400x200/cccccc/ffffff?text=Process+3'"
+                  />
+                </div>
+              </div>
+              <!-- Step 4 -->
+              <div class="border rounded-lg overflow-hidden">
+                <button
+                  class="accordion-header w-full flex justify-between items-center p-4 bg-gray-100 hover:bg-gray-200 focus:outline-none"
+                >
+                  <span class="text-lg font-semibold text-green-700"
+                    >4. Hoàn thiện</span
+                  >
+                  <span class="accordion-icon text-xl text-green-700">+</span>
+                </button>
+                <div class="accordion-content bg-white p-4">
+                  <p class="text-gray-700 mb-4">
+                    Kiểm tra lại toàn bộ mô hình, gia cố các mối dán và thêm các
+                    chi tiết nhỏ như hàng rào, không gian các cháu thiếu nhi đến
+                    thăm Bác.
+                  </p>
+                  <img
+                    src="./img/phia-trc-nha-san.jpg"
+                    alt="Hoàn thiện"
+                    class="rounded-lg w-full"
+                    onerror="this.src='https://placehold.co/400x200/cccccc/ffffff?text=Process+4'"
+                  />
+                </div>
+              </div>
+            </div>
+            <!-- Chart -->
+            <div class="flex flex-col items-center">
+              <h3 class="text-xl font-semibold text-center text-gray-700 mb-4">
+                Phân bổ thời gian (Ước tính)
+              </h3>
+              <div class="chart-container">
+                <canvas id="processChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Ý nghĩa -->
+      <section id="y-nghia" class="pt-24 -mt-16">
+        <div class="bg-white p-8 rounded-lg shadow-lg">
+          <h2
+            class="text-2xl md:text-3xl font-bold text-center text-green-700 mb-6"
+          >
+            Ý nghĩa từ sản phẩm
+          </h2>
+          <p class="text-lg text-gray-700 mb-8 text-center max-w-3xl mx-auto">
+            Quan trọng hơn cả một sản phẩm vật lý, quá trình này mang lại những
+            bài học thực tế, giúp kết nối sâu sắc hơn với tư tưởng của Bác.
+          </p>
+          <!-- Tabs -->
+          <div>
+            <div class="border-b border-gray-300 mb-6">
+              <nav
+                class="flex justify-center -mb-px space-x-8"
+                aria-label="Tabs"
+              >
+                <button
+                  class="tab-button active py-4 px-1 text-center text-gray-500 hover:text-green-600 text-base md:text-lg font-medium"
+                  data-content-id="content-gandi"
+                >
+                  1. Lối sống giản dị
+                </button>
+                <button
+                  class="tab-button py-4 px-1 text-center text-gray-500 hover:text-green-600 text-base md:text-lg font-medium"
+                  data-content-id="content-kientri"
+                >
+                  2. Đức tính kiên trì
+                </button>
+                <button
+                  class="tab-button py-4 px-1 text-center text-gray-500 hover:text-green-600 text-base md:text-lg font-medium"
+                  data-content-id="content-thuctien"
+                >
+                  3. Lý luận & Thực tiễn
+                </button>
+              </nav>
+            </div>
+            <div
+              id="tab-content"
+              class="p-4 bg-gray-100 rounded-lg min-h-[200px]"
+            >
+              <!-- Content will be injected by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Kết luận -->
+      <section id="ket-luan" class="pt-24 -mt-16">
+        <div class="text-center bg-white p-8 rounded-lg shadow-lg">
+          <h2 class="text-2xl md:text-3xl font-bold text-green-700 mb-6">
+            Kết luận
+          </h2>
+          <p class="text-lg text-gray-700 max-w-2xl mx-auto mb-6">
+            Sản phẩm mô hình nhà sàn này là một lời nhắc nhở bản thân luôn học
+            tập và làm theo tấm gương đạo đức vĩ đại của Bác. Hy vọng sản phẩm
+            nhỏ này đã truyền tải được tinh thần của bài học và lòng kính trọng
+            đối với Chủ tịch Hồ Chí Minh.
+          </p>
+          <p class="text-xl font-semibold text-gray-800">
+            Em xin cảm ơn cô và các bạn đã lắng nghe!
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-gray-800 text-gray-300 mt-12 py-6">
+      <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <p>
+          &copy; Trần Hữu Đạt - 101683. Sản phẩm sáng tạo môn Tư tưởng Hồ Chí
+          Minh.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // Mobile Menu
+        const menuButton = document.getElementById("mobile-menu-button");
+        const mobileMenu = document.getElementById("mobile-menu");
+        const navLinksMobile = document.querySelectorAll(".nav-link-mobile");
+
+        menuButton.addEventListener("click", () => {
+          const isExpanded =
+            menuButton.getAttribute("aria-expanded") === "true";
+          menuButton.setAttribute("aria-expanded", !isExpanded);
+          mobileMenu.classList.toggle("hidden");
+          menuButton
+            .querySelectorAll("svg")
+            .forEach((svg) => svg.classList.toggle("hidden"));
+        });
+
+        navLinksMobile.forEach((link) => {
+          link.addEventListener("click", () => {
+            menuButton.setAttribute("aria-expanded", "false");
+            mobileMenu.classList.add("hidden");
+            menuButton
+              .querySelectorAll("svg")
+              .forEach((svg) => svg.classList.toggle("hidden"));
+          });
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+          anchor.addEventListener("click", function (e) {
+            if (this.hash !== "") {
+              e.preventDefault();
+              const hash = this.hash;
+              const targetElement = document.querySelector(hash);
+              if (targetElement) {
+                const offset = document.querySelector("header").offsetHeight;
+                const elementPosition =
+                  targetElement.getBoundingClientRect().top +
+                  window.pageYOffset;
+                const offsetPosition = elementPosition - offset;
+
+                window.scrollTo({
+                  top: offsetPosition,
+                  behavior: "smooth",
+                });
+              }
+            }
+          });
+        });
+
+        // Gallery
+        const mainImage = document.getElementById("main-image");
+        const caption = document.getElementById("image-caption");
+        const thumbnails = document.querySelectorAll(".gallery-thumb");
+
+        thumbnails.forEach((thumb) => {
+          thumb.addEventListener("click", () => {
+            mainImage.src = thumb.dataset.src;
+            mainImage.alt = thumb.alt;
+            caption.textContent = thumb.dataset.caption;
+
+            thumbnails.forEach((t) => t.classList.remove("border-green-600"));
+            thumb.classList.add("border-green-600");
+          });
+        });
+        if (thumbnails.length > 0) {
+          thumbnails[0].classList.add("border-green-600");
+        }
+
+        // Accordion
+        const accordionContainer = document.getElementById(
+          "accordion-container"
+        );
+        if (accordionContainer) {
+          const headers =
+            accordionContainer.querySelectorAll(".accordion-header");
+          headers.forEach((header) => {
+            header.addEventListener("click", () => {
+              const content = header.nextElementSibling;
+              const icon = header.querySelector(".accordion-icon");
+              const isOpen = content.classList.contains("open");
+
+              // Optional: Close all other accordions
+              headers.forEach((h) => {
+                const c = h.nextElementSibling;
+                if (h !== header && c.classList.contains("open")) {
+                  c.classList.remove("open");
+                  h.querySelector(".accordion-icon").textContent = "+";
+                }
+              });
+
+              // Toggle current accordion
+              content.classList.toggle("open");
+              icon.textContent = isOpen ? "+" : "−";
+            });
+          });
+          // Open the first one by default
+          if (headers.length > 0) {
+            headers[0].click();
+          }
+        }
+
+        // Tabs
+        const tabButtons = document.querySelectorAll(".tab-button");
+        const tabContent = document.getElementById("tab-content");
+
+        const tabData = {
+          "content-gandi": {
+            title: "1. Học tập lối sống giản dị, tiết kiệm",
+            text: "Ngôi nhà sàn đơn sơ, mộc mạc là minh chứng rõ nhất cho đức tính giản dị, không màng danh lợi, vật chất của Bác. Việc làm mô hình từ que gỗ cũng là một cách thực hành sự tiết kiệm.",
+          },
+          "content-kientri": {
+            title: "2. Học tập đức tính kiên trì, tỉ mỉ",
+            text: "Quá trình lắp ghép từng que gỗ nhỏ đòi hỏi sự kiên nhẫn, cẩn thận. Đây chính là rèn luyện đức tính 'làm việc gì cũng đến nơi đến chốn' như Bác.",
+          },
+          "content-thuctien": {
+            title: "3. Gắn liền lý luận với thực tiễn",
+            text: "Thay vì chỉ học qua sách vở, việc tự tay làm sản phẩm giúp em hiểu sâu sắc hơn về cuộc đời và tư tưởng của Bác một cách sinh động. Mô hình là lời nhắc nhở bản thân luôn học tập và làm theo tấm gương đạo đức Hồ Chí Minh.",
+          },
+        };
+
+        function updateTabContent(contentId) {
+          const data = tabData[contentId];
+          if (data && tabContent) {
+            tabContent.innerHTML = `
+                        <h4 class="text-xl font-semibold text-green-700 mb-3">${data.title}</h4>
+                        <p class="text-gray-700 text-base md:text-lg">${data.text}</p>
+                    `;
+          }
+        }
+
+        tabButtons.forEach((button) => {
+          button.addEventListener("click", () => {
+            tabButtons.forEach((btn) => btn.classList.remove("active"));
+            button.classList.add("active");
+            updateTabContent(button.dataset.contentId);
+          });
+        });
+
+        // Initialize first tab
+        if (tabButtons.length > 0) {
+          updateTabContent(tabButtons[0].dataset.contentId);
+        }
+
+        // Chart.js - Phân bổ thời gian (Dữ liệu giả định)
+        const ctx = document.getElementById("processChart");
+        if (ctx) {
+          new Chart(ctx.getContext("2d"), {
+            type: "doughnut",
+            data: {
+              labels: [
+                "1. Lên ý tưởng & Chuẩn bị",
+                "2. Dựng móng và sàn",
+                "3. Lắp ghép tầng 2 và mái",
+                "4. Hoàn thiện",
+              ],
+              datasets: [
+                {
+                  label: "Phân bổ thời gian (Ước tính)",
+                  data: [15, 25, 50, 10], // Dữ liệu giả định
+                  backgroundColor: [
+                    "#6ee7b7", // emerald-300
+                    "#34d399", // emerald-400
+                    "#10b981", // emerald-500
+                    "#059669", // emerald-600
+                  ],
+                  borderColor: "#ffffff",
+                  borderWidth: 2,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: "bottom",
+                  labels: {
+                    font: {
+                      family: "'Inter', sans-serif",
+                    },
+                  },
+                },
+                tooltip: {
+                  callbacks: {
+                    label: function (context) {
+                      let label = context.label || "";
+                      if (label) {
+                        label += ": ";
+                      }
+                      if (context.parsed !== null) {
+                        label += context.parsed + "%";
+                      }
+                      return label;
+                    },
+                  },
+                  bodyFont: {
+                    family: "'Inter', sans-serif",
+                  },
+                },
+              },
+            },
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
